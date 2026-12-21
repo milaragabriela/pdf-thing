@@ -1,24 +1,28 @@
+// Background music: start the <audio id="song"> at START_AT seconds, as soon as the
+// browser allows. Browsers block sound until the visitor interacts with the page, so if
+// autoplay is refused, start on the first click or key press anywhere (including the book button).
+// When the track ends it goes back to START_AT and plays again.
+const START_AT = 9; // seconds
 const song = document.getElementById('song');
-const toggle = document.getElementById('sound-toggle');
 
-function render() {
-  const playing = !song.paused;
-  toggle.textContent = playing ? '♪ Pause music' : '♪ Play music';
-  toggle.setAttribute('aria-label', playing ? 'Pause music' : 'Play music');
+function rewind() {
+  song.currentTime = START_AT;
 }
 
-song.addEventListener('play', render);
-song.addEventListener('pause', render);
+if (song.readyState >= 1) rewind();
+else song.addEventListener('loadedmetadata', rewind, { once: true });
 
-toggle.addEventListener('click', () => (song.paused ? song.play() : song.pause()));
+song.addEventListener('ended', () => {
+  rewind();
+  song.play();
+});
 
-// Browsers usually block autoplay with sound until the visitor interacts with the page.
-// Try right away; if blocked, start on the first click or key press anywhere
-// (including the "Open the PDF" button).
 song.play().catch(() => {
-  const start = (event) => {
-    if (event.target !== toggle) song.play().catch(() => {});
+  const start = () => {
+    song.play().catch(() => {});
+    document.removeEventListener('pointerdown', start);
+    document.removeEventListener('keydown', start);
   };
-  document.addEventListener('pointerdown', start, { once: true });
-  document.addEventListener('keydown', start, { once: true });
+  document.addEventListener('pointerdown', start);
+  document.addEventListener('keydown', start);
 });

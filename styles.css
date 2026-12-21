@@ -1,35 +1,172 @@
-/* PLACEHOLDER STYLES: replace with your own design. */
+:root {
+  --gold: #e8c46a;
+  --gold-deep: #9a6f1e;
+  --serif: 'Cinzel', Georgia, serif;
+}
+
+* { box-sizing: border-box; }
+
 body {
   margin: 0;
   min-height: 100vh;
-  display: grid;
-  place-items: center;
-  font-family: system-ui, sans-serif;
-  background: #f4f1ea;
-  color: #222;
+  overflow: hidden;
+  background: #6e2410;
+  color: #fff1d6;
+  font-family: var(--serif);
 }
 
-main { text-align: center; padding: 24px; }
+.scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 
-.button {
-  display: inline-block;
-  padding: 14px 28px;
+/* embers drift up out of the depths */
+.embers circle {
+  animation: rise 9s linear infinite;
+  opacity: 0;
+}
+.embers circle:nth-child(2) { animation-delay: -1.5s; animation-duration: 11s; }
+.embers circle:nth-child(3) { animation-delay: -3s; }
+.embers circle:nth-child(4) { animation-delay: -4.5s; animation-duration: 12s; }
+.embers circle:nth-child(5) { animation-delay: -6s; }
+.embers circle:nth-child(6) { animation-delay: -7.5s; animation-duration: 10s; }
+.embers circle:nth-child(7) { animation-delay: -2.2s; animation-duration: 13s; }
+.embers circle:nth-child(8) { animation-delay: -5.2s; }
+
+@keyframes rise {
+  0% { transform: translate(0, 0); opacity: 0; }
+  10% { opacity: .9; }
+  100% { transform: translate(60px, -760px); opacity: 0; }
+}
+
+/* Gollum rises from the bottom of the screen. The stage keeps the image's
+   aspect ratio (534x682), so percentages map to image pixels (x / 534, y / 682). */
+.stage {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  height: min(90vh, 112vw);
+  aspect-ratio: 534 / 682;
+  container-type: inline-size;
+}
+
+/* Portrait screens (phones): make him slightly wider than the screen, so the
+   painting's cut-off arm and shoulder run past the page edges. */
+@media (max-aspect-ratio: 7 / 10) {
+  .stage {
+    width: 106vw;
+    height: auto;
+  }
+}
+
+/* warm light from the "ring" falling on him */
+.stage::before {
+  content: '';
+  position: absolute;
+  left: 31%;
+  top: 24%;
+  width: 90%;
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(circle, rgba(255, 226, 150, .35), transparent 60%);
+  pointer-events: none;
+}
+
+.gollum {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 0 22px rgba(110, 36, 16, .45));
+  /* fade out where the painting cuts him off: arm (left), shoulder (right), body (bottom) */
+  --fade-x: linear-gradient(to right, transparent, #000 2.5%, #000 97.5%, transparent);
+  --fade-y: linear-gradient(to bottom, #000 85%, transparent);
+  -webkit-mask-image: var(--fade-x), var(--fade-y);
+  -webkit-mask-composite: source-in;
+  mask-image: var(--fade-x), var(--fade-y);
+  mask-composite: intersect;
+}
+
+/* Only his index finger (lying across the top of the button) and thumb tip (from below).
+   Points are image pixels as percentages: x / 534, y / 682. */
+.fingertips {
+  z-index: 2;
+  pointer-events: none;
+  filter: none;
+  -webkit-mask-image: none;
+  mask-image: none;
+  clip-path: polygon(
+    17.8% 15.2%, 36.7% 15.2%, 36.7% 21.8%, 17.8% 21.8%, 17.8% 15.2%,
+    27.7% 26.2%, 33.3% 26.2%, 33.3% 30.1%, 28.1% 35.2%, 20.6% 35.2%, 20.6% 31.5%, 27.7% 26.2%
+  );
+}
+
+/* pinched between his index finger and thumb, where the ring was (x 167, y 163) */
+.ring-button {
+  position: absolute;
+  z-index: 1;
+  left: 31.3%;
+  top: 23.9%;
+  translate: -50% -50%;
+  padding: .55em 1.1em;
+  text-align: center;
+  line-height: 1.25;
   border-radius: 999px;
-  background: #222;
-  color: #fff;
+  border: 2px solid var(--gold-deep);
+  background: linear-gradient(180deg, #f6dc8c, var(--gold) 45%, var(--gold-deep));
+  color: #2a1d05;
+  font-family: var(--serif);
+  font-weight: 700;
+  font-size: max(10px, 2.7cqw);
+  letter-spacing: .04em;
   text-decoration: none;
-  font-size: 1.1rem;
+  white-space: nowrap;
+  box-shadow: 0 2px 10px rgba(70, 20, 5, .5), 0 0 24px rgba(255, 220, 130, .6);
+  animation: glow 3.5s ease-in-out infinite;
+  transition: filter .2s;
 }
-.button:hover { background: #444; }
 
-.sound-toggle {
+.ring-button:hover,
+.ring-button:focus-visible { filter: brightness(1.12); }
+.ring-button:focus-visible { outline: 2px solid #fff; outline-offset: 4px; }
+
+@keyframes glow {
+  50% { box-shadow: 0 2px 10px rgba(70, 20, 5, .5), 0 0 48px rgba(255, 220, 130, .9), 0 0 90px rgba(255, 220, 130, .35); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ring-button, .embers circle { animation: none; }
+  .embers circle { opacity: .6; }
+}
+
+.credit {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 3;
+  margin: 0;
+  font-size: 12px;
+  opacity: .85;
+  text-shadow: 0 1px 3px rgba(60, 15, 0, .7);
+  max-width: calc(100vw - 32px);
+}
+
+/* narrow screens: the player spans the bottom, so the credit sits above it */
+@media (max-width: 700px) {
+  .credit { bottom: 72px; }
+}
+
+/* the audio player in the corner */
+.soundtrack {
   position: fixed;
   right: 16px;
   bottom: 16px;
-  padding: 8px 14px;
-  border: 1px solid #ccc;
+  z-index: 3;
+  width: min(300px, calc(100vw - 32px));
+  height: 44px;
   border-radius: 999px;
-  background: #fff;
-  cursor: pointer;
-  font: inherit;
+  box-shadow: 0 8px 30px rgba(60, 15, 0, .55), 0 0 0 2px rgba(232, 196, 106, .6);
 }
