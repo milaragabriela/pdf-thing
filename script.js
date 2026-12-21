@@ -1,7 +1,7 @@
 // Background music: start the <audio id="song"> at START_AT seconds, as soon as the
 // browser allows. Browsers block sound until the visitor interacts with the page, so if
-// autoplay is refused, start on the first click or key press anywhere (including the book button).
-// When the track ends it goes back to START_AT and plays again.
+// autoplay is refused, start on the first tap, click or key press anywhere
+// (including the book button). When the track ends it goes back to START_AT and plays again.
 const START_AT = 9; // seconds
 const song = document.getElementById('song');
 
@@ -17,12 +17,20 @@ song.addEventListener('ended', () => {
   song.play();
 });
 
+// Phones only allow sound from a completed tap (finger lifted), not from the finger
+// touching down, so listen for those events too. Keep listening until playback
+// actually starts, in case an early attempt is refused.
+const unlockEvents = ['click', 'touchend', 'pointerup', 'keydown'];
+
+function stopListening() {
+  unlockEvents.forEach((type) => document.removeEventListener(type, unlock, true));
+}
+
+function unlock() {
+  if (!song.paused) return stopListening();
+  song.play().then(stopListening).catch(() => {});
+}
+
 song.play().catch(() => {
-  const start = () => {
-    song.play().catch(() => {});
-    document.removeEventListener('pointerdown', start);
-    document.removeEventListener('keydown', start);
-  };
-  document.addEventListener('pointerdown', start);
-  document.addEventListener('keydown', start);
+  unlockEvents.forEach((type) => document.addEventListener(type, unlock, true));
 });
