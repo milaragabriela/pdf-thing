@@ -5,6 +5,9 @@
 const START_AT = 9; // seconds
 const song = document.getElementById('song');
 
+// iPhone (Safari 17+): treat this as music, so it plays even with the silent switch on.
+if (navigator.audioSession) navigator.audioSession.type = 'playback';
+
 function rewind() {
   song.currentTime = START_AT;
 }
@@ -28,9 +31,26 @@ function stopListening() {
 
 function unlock() {
   if (!song.paused) return stopListening();
+  if (song.readyState === 0) song.load(); // phones often skip preloading until asked
   song.play().then(stopListening).catch(() => {});
 }
 
 song.play().catch(() => {
   unlockEvents.forEach((type) => document.addEventListener(type, unlock, true));
+});
+
+// Phones pause audio when the page goes to the background (e.g. while the book is
+// open in another tab). Pick the music back up when the visitor returns, unless they
+// had paused it themselves.
+let pausedByUser = false;
+song.addEventListener('pause', () => {
+  if (document.visibilityState === 'visible' && !song.ended) pausedByUser = true;
+});
+song.addEventListener('play', () => {
+  pausedByUser = false;
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && song.paused && !pausedByUser && song.played.length > 0) {
+    song.play().catch(() => {});
+  }
 });

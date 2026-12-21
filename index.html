@@ -104,12 +104,8 @@
 
     <p class="credit">Gollum art by Nicholas Garton (gartart)</p>
 
-    <!-- Soundtrack. The browser tries each source in order and uses the first that loads:
-         assets/soundtrack.mp3 is a local-only file (ignored by git, so not on the live site);
-         assets/original-soundtrack.mp3 is an original piece made for this page (tools/compose-soundtrack.py). -->
-    <audio id="song" class="soundtrack" controls preload="auto">
-      <source src="assets/soundtrack.mp3#t=9" type="audio/mpeg" />
-      <source src="assets/original-soundtrack.mp3#t=9" type="audio/mpeg" />
-    </audio>
+    <!-- Soundtrack: an original piece made for this page (tools/compose-soundtrack.py).
+         Start time and looping are handled in script.js. -->
+    <audio id="song" class="soundtrack" src="assets/original-soundtrack.mp3" controls preload="auto" playsinline></audio>
   </body>
 </html>
